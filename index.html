@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>A Gift For You 💝</title>
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #ffdde1, #ee9ca7);
+      font-family: Arial, sans-serif;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .box {
+      background: white;
+      padding: 30px;
+      border-radius: 25px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+      max-width: 330px;
+      animation: pop 0.5s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    @keyframes pop {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    img {
+      width: 230px;
+      border-radius: 15px;
+      margin-bottom: 15px;
+    }
+
+    h1 {
+      font-size: 22px;
+      margin-bottom: 15px;
+    }
+
+    button {
+      font-size: 18px;
+      padding: 12px 28px;
+      margin: 10px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .open {
+      background: #ff4d6d;
+      color: white;
+    }
+
+    #yes {
+      background: #ff5fa2;
+      color: white;
+    }
+
+    #no {
+      background: #ddd;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background music -->
+  <audio id="bgMusic" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" autoplay loop></audio>
+
+  <div class="box" id="content">
+    <img src="https://media.giphy.com/media/26BRQTezZrKak4BeE/giphy.gif" alt="Gift">
+    <h1>I got you something 🎁</h1>
+    <button class="open" onclick="openGift()">Open gift 💝</button>
+  </div>
+
+  <!-- Confetti canvas -->
+  <canvas id="confetti"></canvas>
+
+  <script>
+    let noCount = 0;
+    let yesSize = 18;
+
+    const noMessages = [
+      "Are you sure? 🥺",
+      "Pleaseee 😭",
+      "Think again 😔",
+      "Don’t break my heart 💔",
+      "Last chance 😤",
+      "Nah you’re evil 😡"
+    ];
+
+    const content = document.getElementById("content");
+
+    function openGift() {
+      content.innerHTML = `
+        <img src="https://media.giphy.com/media/3oriO0OEd9QIDdllqo/giphy.gif" alt="Minion heart">
+        <h1>Will you be my Valentine? 💛</h1>
+        <button id="yes" onclick="yesClicked()">Yes 💖</button>
+        <button id="no" onclick="noClicked()">No 😐</button>
+      `;
+    }
+
+    function noClicked() {
+      const noBtn = document.getElementById("no");
+      const yesBtn = document.getElementById("yes");
+
+      if (noCount < noMessages.length) {
+        noBtn.innerText = noMessages[noCount];
+        noCount++;
+      } else {
+        noBtn.innerText = "NO IS NOT AN OPTION 😈";
+      }
+
+      yesSize += 10;
+      yesBtn.style.fontSize = yesSize + "px";
+      yesBtn.style.padding = (12 + noCount * 4) + "px";
+    }
+
+    function yesClicked() {
+      content.innerHTML = `
+        <img src="https://media.giphy.com/media/l2QDM9Jnim1YVILXa/giphy.gif" alt="Bears hugging">
+        <h1>YAYYYY 🥰💖</h1>
+        <p>You just made my day 💕</p>
+      `;
+      launchConfetti();
+    }
+
+    // ========== Confetti ==========
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+    let W = canvas.width = window.innerWidth;
+    let H = canvas.height = window.innerHeight;
+    let particles = [];
+
+    function random(min, max) { return Math.random() * (max - min) + min; }
+
+    function Particle() {
+      this.x = random(0, W);
+      this.y = random(-H, 0);
+      this.r = random(5, 10);
+      this.d = random(1, 2);
+      this.color = `hsl(${random(0, 360)}, 100%, 50%)`;
+      this.tilt = random(-10, 10);
+      this.tiltAngleIncrement = random(0.05, 0.12);
+      this.tiltAngle = 0;
+
+      this.draw = function() {
+        ctx.beginPath();
+        ctx.lineWidth = this.r / 2;
+        ctx.strokeStyle = this.color;
+        ctx.moveTo(this.x + this.tilt + this.r / 4, this.y);
+        ctx.lineTo(this.x + this.tilt, this.y + this.tilt + this.r / 2);
+        ctx.stroke();
+      }
+    }
+
+    function initParticles(count) {
+      particles = [];
+      for (let i = 0; i < count; i++) {
+        particles.push(new Particle());
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].tiltAngle += particles[i].tiltAngleIncrement;
+        particles[i].y += (Math.cos(particles[i].d) + 3 + particles[i].r/2)/2;
+        particles[i].tilt = Math.sin(particles[i].tiltAngle) * 15;
+        if (particles[i].y > H) {
+          particles[i].y = -10;
+          particles[i].x = random(0, W);
+        }
+        particles[i].draw();
+      }
+      requestAnimationFrame(draw);
+    }
+
+    function launchConfetti() {
+      initParticles(150);
+      draw();
+    }
+
+    window.addEventListener("resize", () => {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    });
+  </script>
+
+</body>
+</html>
